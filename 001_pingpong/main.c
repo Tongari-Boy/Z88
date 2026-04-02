@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <gb/gb.h>
 #include <gb/hardware.h>
+#include <gb/console.h>
 
 /* wait関数 */
 void wait(UINT8 t){
@@ -16,23 +17,36 @@ UBYTE start(){
     UBYTE key;
 
     lv = 1;
+ 
+    gotoxy(2,6);
+    printf(" ");
+    gotoxy(2,6);
+    printf("Ping Pong");
 
-    printf(" ");    
-    gotoxy(2,6);    /* gotoxyを有効にする*/
-    printf("P i n g  P o n g \n\n\n");  /* スタート画面*/
-    printf("        easy\n");
-    printf("        normal\n");
-    printf("        hard\n");
+    gotoxy(8,9);
+    printf("easy");
+
+    gotoxy(8,10);
+    printf("normal");
+
+    gotoxy(8,11);
+    printf("hard");
 
     while(1){
-        gotoxy(7,8+lv); /* 選択レベルの位置を設定*/
-        printf("*");   /* 選択レベルを表示*/
+        static UBYTE old_lv = 1;
+
+        gotoxy(7,8+old_lv); /* 選択レベルの位置を設定*/
+        printf(" ");
+
+        gotoxy(7,8+lv);
+        printf("*");
+
+        old_lv = lv;
 
         key = joypad(); /* ボタン状態を取得*/
 
         if(key& J_SELECT){
             waitpadup();
-            printf(" ");
             if( lv == 3){
                 lv=1;
             }
@@ -50,6 +64,11 @@ UBYTE start(){
 
 /* プレイ関数 */
 void play(UBYTE lv){
+
+    //cls()の代わり
+    gotoxy(0,0);
+    printf("\f");
+
     UBYTE key;
     UBYTE x;        /* ラケットx方向*/
     UBYTE ball_x;   /* ボールX座標*/
@@ -61,8 +80,8 @@ void play(UBYTE lv){
     UWORD score;
 
     x=9;
-    ball_x=0;
-    ball_y=0;
+    ball_x=10;
+    ball_y=5;
     dir_x=1;
     dir_y=1;
     ball_num=3;
@@ -72,8 +91,8 @@ void play(UBYTE lv){
 
         gotoxy(0,0);
         printf("ball:%u score:%u",ball_num,score);
-
-        wait(60 - lv*15);
+        
+        wait(10 - lv*2);
 
         /* ラケットの移動 */
         key = joypad();
@@ -102,7 +121,7 @@ void play(UBYTE lv){
             dir_x = 1;
         }
 
-        if((dir_y < 0) && (ball_y == 0)){
+        if((dir_y < 1) && (ball_y == 1)){
             dir_y = 1;
         }
 
@@ -110,11 +129,12 @@ void play(UBYTE lv){
             dir_x = -1;
         }
 
-        if((dir_y > 0) && (ball_y == 15)){
-            dir_y = -1;
-            score++;
+        if((dir_y > 0) && (ball_y == 14)){
+            if(ball_x >= x && ball_x <= x+2){
+                dir_y = -1;
+                score++;
+            }
         }
-    
 
         gotoxy(ball_x,ball_y);
         printf(" ");
@@ -126,35 +146,36 @@ void play(UBYTE lv){
         printf("o");
 
         /* ミス判定 */
-        if(ball_y == 16){
+        if(ball_y == 15){
             gotoxy(8,8);
             printf("miss");
 
-            ball_num--;
-            wait(255);
-            wait(255);
-            wait(255);
-            wait(255);
+            wait(60);
 
+            gotoxy(ball_x, ball_y);
+            printf(" ");
+
+            gotoxy(8,8);
+            printf("    ");
+
+            ball_num--;
+            wait(60);
 
             if(ball_num == 0){
 
                 gotoxy(5,8);
 
                 printf("Game Over!!");
-                wait(255);
-                wait(255);
-                wait(255);
-                wait(255);
-                wait(255);
-                wait(255);
-                wait(255);
-                wait(255);
+                wait(120);
+
+                //cls()の代わり
+                gotoxy(0,0);
+                printf("\f");
                 
                 return;
             }
-            ball_x = 0;
-            ball_y = 0;
+            ball_x = 10;
+            ball_y = 5;
             dir_y = 1;
         }
     }
